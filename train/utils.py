@@ -75,8 +75,8 @@ class Train:
         for param in self._classifier2.parameters():
             param.grad = None
 
-    def train_dis_with_real_data_ic(self, data, labels, fake_labels, epochs):
-        if epochs <= 3000:
+    def train_dis_with_real_data_ic(self, data, labels, fake_labels, epochs, train_CLS_epoch):
+        if epochs <= train_CLS_epoch:
             _source = self._discriminator(data, labels)
             source_loss = _source
             dis_real_loss = source_loss.mean()
@@ -88,8 +88,8 @@ class Train:
             dis_real_loss = source_loss.mean() - class_loss_df
         return dis_real_loss
 
-    def train_dis_with_fake_data_ic(self, fake_data, fake_classes, fake_labels, epochs):
-        if epochs <= 3000:
+    def train_dis_with_fake_data_ic(self, fake_data, fake_classes, fake_labels, epochs, train_CLS_epoch):
+        if epochs <= train_CLS_epoch:
             _source = self._discriminator(fake_data, fake_classes)
             source_loss = _source
             source_fake_loss = source_loss.mean()
@@ -105,8 +105,8 @@ class Train:
         return dis_fake_loss, source_fake_loss, class_loss_df
 
 
-    def train_generator_ic(self, fake_data, fake_classes, fake_labels, epochs):
-        if epochs <= 4000:
+    def train_generator_ic(self, fake_data, fake_classes, fake_labels, epochs, train_GEN_epoch):
+        if epochs <= train_GEN_epoch:
             class_loss_gf = 0
             _source = self._discriminator(fake_data, fake_classes)
             source_loss = _source
