@@ -84,7 +84,6 @@ if __name__ == '__main__':
         return transformed_labels
 
     loss_labels = ['dis_loss', 'gen_loss']
-    dloss_gloss_racc_facc = np.zeros((2, cf.train.EPOCHS))
 
     for epoch in range(cf.train.EPOCHS):
         dis_loss, gen_loss = 0, 0
@@ -96,14 +95,14 @@ if __name__ == '__main__':
             for j in range(0, 3):
                 ''' train discriminator with real data '''
                 trainer.discriminator_zero_grad()
-                if epoch >= 4000:
+                if epoch >= train_CLS_epoch:
                     trainer.classifier_zero_grad()
                     trainer.classifier2_zero_grad()
                 # train real data
-                dis_real_loss = trainer.train_dis_with_real_data_ic(data, labels, fake_labels, epoch)
+                dis_real_loss = trainer.train_dis_with_real_data_ic(data, labels, fake_labels, epoch, train_CLS_epoch)
                 ''' train discriminator with fake data '''
                 fake_data = gen(noise, labels)
-                dis_fake_loss, source_fake_loss, class_loss_df = trainer.train_dis_with_fake_data_ic(fake_data.detach(), labels, fake_labels ,epoch)
+                dis_fake_loss, source_fake_loss, class_loss_df = trainer.train_dis_with_fake_data_ic(fake_data.detach(), labels, fake_labels ,epoch, train_CLS_epoch)
 
                 # Train with gradient penalty
                 gradient_penalty = trainer.calculate_gradient_penalty(data=data.data, real_labels=labels, fake_data=fake_data.data, out_features=20530,
@@ -113,7 +112,7 @@ if __name__ == '__main__':
                 dis_loss.backward()
                 Wasserstein_D = dis_real_loss - source_fake_loss
                 d_optim.step()
-                if epoch >= 4000:
+                if epoch >= train_CLS_epoch:
                     c_optim.step()
                     c2_optim.step()
 
@@ -121,7 +120,7 @@ if __name__ == '__main__':
             trainer.generator_zero_grad()
             noise = torch.randn(len(data), cf.train.LATENT_SIZE, device=device, dtype=torch.float32)
             fake_data = gen(noise, labels)
-            generator_loss, class_loss_gf = trainer.train_generator_ic(fake_data, labels, fake_labels, epoch)
+            generator_loss, class_loss_gf = trainer.train_generator_ic(fake_data, labels, fake_labels, epoch, train_GEN_epoch)
             gen_loss = -generator_loss
             g_optim.step()
 
